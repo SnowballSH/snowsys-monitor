@@ -15,7 +15,7 @@ failed persistently`). On 2026-09-25 that was 61: 44 named checks plus the
 21-day certificate margin on each of the 17 public vhosts. A check retries
 once after 10 seconds before it counts as failed.
 
-The gated checks (admin, files, grafana, deploy, llm-admin) expect `403`
+The gated checks (admin, files, deploy, llm-admin) expect `403`
 because the runner is outside the tailnet. Run from a tailnet device, those
 checks fail, as they should.
 
