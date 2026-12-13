@@ -11,13 +11,14 @@ probes only.
 ## What a run checks
 
 Each run prints its own total (`all N checks passed`, or `F of N checks
-failed persistently`). On 2026-09-25 that was 61: 44 named checks plus the
-21-day certificate margin on each of the 17 public vhosts. A check retries
+failed persistently`). On 2026-12-13 that was 72: 51 named checks plus the
+21-day certificate margin on each of the 21 public vhosts. A check retries
 once after 10 seconds before it counts as failed.
 
-The gated checks (admin, files, deploy, llm-admin) expect `403`
-because the runner is outside the tailnet. Run from a tailnet device, those
-checks fail, as they should.
+The gated checks (admin, files, deploy, llm-admin, chat) expect `403`
+because the runner is outside the tailnet, and Thaw expects a redirect to the
+Authelia portal. Run from a tailnet device, the gated checks fail, as they
+should.
 
 ## How often it actually runs
 
