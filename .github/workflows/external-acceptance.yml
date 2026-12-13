@@ -153,6 +153,26 @@ jobs:
           check "kami health"              json_satisfies '.ok == true' https://kami.snowballsh.com/api/health
           check "kami boards need sign-in" expect_status 401 https://kami.snowballsh.com/api/boards
 
+          # SnowChat (Open WebUI, D048): a tailnet-only surface; from outside
+          # the source gate must refuse before Authelia is consulted.
+          check "chat network gate"        body_contains 'not available on this network' https://chat.snowballsh.com/
+          check "chat network gate 403"    expect_status 403 https://chat.snowballsh.com/
+
+          # OpenBench (D046): public, behind its own sign-in.
+          check "openbench health"         json_satisfies '.status == "ok"' https://openbench.snowballsh.com/health/
+          check "openbench sign-in page"   body_contains '<title>Login · OpenBench</title>' https://openbench.snowballsh.com/login/
+
+          # Avalanche Web (D045): a public static app with a readiness route.
+          check "avalanche page 200"       expect_status 200 https://avalanche.snowballsh.com/
+          check "avalanche health ready"   body_contains 'ok' https://avalanche.snowballsh.com/health/ready
+
+          # Notes (D050): public static lecture notes.
+          check "notes canonical tag"      body_contains '<link rel="canonical" href="https://notes.snowballsh.com/"/>' https://notes.snowballsh.com/
+
+          # Thaw (D051): every route sends a visitor without a session to the
+          # Authelia portal.
+          check "thaw sign-in redirect"    expect_redirect 'https://auth.snowballsh.com/?rd=https%3A%2F%2Fthaw.snowballsh.com%2F&rm=GET' https://thaw.snowballsh.com/
+
           # --- DNS ----------------------------------------------------------
           dns_a_is_eip() {
             [ "$(dig +short @1.1.1.1 snowballsh.com A | head -1)" = "3.225.113.178" ]
@@ -197,6 +217,11 @@ jobs:
             llm.snowballsh.com
             llm-admin.snowballsh.com
             kami.snowballsh.com
+            chat.snowballsh.com
+            openbench.snowballsh.com
+            avalanche.snowballsh.com
+            notes.snowballsh.com
+            thaw.snowballsh.com
           "
           for tls_name in ${tls_names}; do
             check "cert margin >= 21d ${tls_name}" cert_margin_ok "${tls_name}"
